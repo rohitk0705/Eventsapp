@@ -163,7 +163,6 @@ const styles = StyleSheet.create({
         backgroundColor: "rgba(255,255,255,0.05)",
         padding: 25,
         borderRadius: 20,
-        backdropFilter: "blur(10px)",
         borderWidth: 1,
         borderColor: "rgba(255,255,255,0.1)",
     },

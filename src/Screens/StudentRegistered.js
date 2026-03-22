@@ -8,7 +8,7 @@ import {
     RefreshControl
 } from "react-native"
 import { LinearGradient } from "expo-linear-gradient";
-import BASE_URL from "../Api/Api"
+import BASE_URL, { isApiConfigured, API_NOT_CONFIGURED_MESSAGE } from "../Api/Api"
 const API = BASE_URL
 
 export default function StudentRegistered({ route }) {
@@ -18,15 +18,30 @@ export default function StudentRegistered({ route }) {
     const [refreshing, setRefreshing] = useState(false);
 
     useEffect(() => {
-        if (!user) return;
+        if (!user) {
+            setEvents([]);
+            setLoading(false);
+            return;
+        }
         fetchRegistered();
     }, [user]);
     const fetchRegistered = async () => {
 
         try {
-            const res = await fetch(
-                API + `?action=registered&email=${user.email}`
-            );
+            if (!user?.email) {
+                setEvents([]);
+                return;
+            }
+
+            if (!isApiConfigured) {
+                throw new Error(API_NOT_CONFIGURED_MESSAGE);
+            }
+
+            const params = new URLSearchParams({
+                action: "registered",
+                email: user.email,
+            });
+            const res = await fetch(`${API}?${params.toString()}`);
             const data = await res.json()
 
             // descending irder mein sort ( acc. date )
@@ -45,6 +60,10 @@ export default function StudentRegistered({ route }) {
     }
 
     const onRefresh = () => {
+        if (!user?.email) {
+            setRefreshing(false);
+            return;
+        }
         setRefreshing(true);
         fetchRegistered();
     };

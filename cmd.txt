@@ -1,0 +1,2 @@
+cd Eventsapp
+npx expo start -c

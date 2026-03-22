@@ -97,11 +97,20 @@ const registerEvent = async (eventId) => {
       throw new Error(API_NOT_CONFIGURED_MESSAGE)
     }
 
-    await registerEventRequest({
+    const response = await registerEventRequest({
       eventId,
       email: user.email,
       name: user.name,
     })
+
+    const isSuccess =
+      response?.status === "success" ||
+      response?.success === true ||
+      response?.result === "success";
+
+    if (!isSuccess) {
+      throw new Error(response?.message || response?.error || "Registration failed");
+    }
 
     const updated = [...registeredEvents, eventId];
     setRegisteredEvents(updated);
